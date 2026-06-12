@@ -1,3 +1,28 @@
+<?php
+session_start();
+require_once 'config.php';
+require_once 'functions.php';
+
+if (isLoggedIn()) {
+    $role = $_SESSION['user_role'];
+    header("Location: $role/dashboard.php");
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['login'])) {
+        header('Location: login.php');
+        exit;
+    } elseif (isset($_POST['register'])) {
+        header('Location: register.php');
+        exit;
+    } elseif (isset($_POST['report'])) {
+        $_SESSION['report_data'] = $_POST;
+        header('Location: login.php');
+        exit;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,10 +40,17 @@
     </header>
 
     <main class="container">
+        <?php if (isset($_SESSION['success'])): ?>
+            <div class="alert alert-success"><?= $_SESSION['success']; unset($_SESSION['success']); ?></div>
+        <?php endif; ?>
+        <?php if (isset($_SESSION['error'])): ?>
+            <div class="alert alert-error"><?= $_SESSION['error']; unset($_SESSION['error']); ?></div>
+        <?php endif; ?>
+
         <section id="login" class="card">
             <h2>User Login</h2>
             <p>Access your account to report issues or manage tasks.</p>
-            <form action="" method="POST">
+            <form method="POST" action="login.php">
                 <div class="form-group">
                     <label for="login-email">Email</label>
                     <input type="email" id="login-email" name="email" placeholder="you@example.com" required>
@@ -27,7 +59,7 @@
                     <label for="login-password">Password</label>
                     <input type="password" id="login-password" name="password" placeholder="Enter your password" required>
                 </div>
-                <button type="submit" class="btn btn-primary">Login</button>
+                <button type="submit" name="login" class="btn btn-primary">Login</button>
                 <p class="form-footer">Don't have an account? <a href="#register">Register here</a></p>
             </form>
         </section>
@@ -35,7 +67,7 @@
         <section id="register" class="card">
             <h2>User Registration</h2>
             <p>Create an account as a Citizen, Collector, or Admin.</p>
-            <form action="" method="POST">
+            <form method="POST" action="register.php">
                 <div class="form-group">
                     <label for="reg-name">Full Name</label>
                     <input type="text" id="reg-name" name="full_name" placeholder="John Doe" required>
@@ -68,7 +100,7 @@
                     <label for="reg-address">Address</label>
                     <textarea id="reg-address" name="address" rows="2" placeholder="Your residential address"></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary">Register</button>
+                <button type="submit" name="register" class="btn btn-primary">Register</button>
                 <p class="form-footer">Already have an account? <a href="#login">Login here</a></p>
             </form>
         </section>
@@ -76,7 +108,7 @@
         <section id="report" class="card">
             <h2>Report Waste Issue</h2>
             <p>Report illegal dumping, overflowing bins, or other waste concerns.</p>
-            <form action="" method="POST">
+            <form method="POST" action="login.php">
                 <div class="form-group">
                     <label for="report-type">Issue Type</label>
                     <select id="report-type" name="report_type" required>
@@ -95,7 +127,8 @@
                     <label for="report-desc">Description</label>
                     <textarea id="report-desc" name="description" rows="4" placeholder="Describe the issue in detail..." required></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary">Submit Report</button>
+                <button type="submit" name="report" class="btn btn-primary">Submit Report</button>
+                <p class="form-footer"><small>You'll need to login or register first.</small></p>
             </form>
         </section>
     </main>

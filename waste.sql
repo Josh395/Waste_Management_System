@@ -1,5 +1,4 @@
-CREATE DATABASE IF NOT EXISTS waste_management;
-USE waste_management;
+
 
 -- Users: registration and login for citizens, admins, and collectors
 CREATE TABLE users (
